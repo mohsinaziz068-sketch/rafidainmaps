@@ -56,6 +56,59 @@ const map=L.map("map").setView([33.3152,44.3661],12);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
 const layer=L.layerGroup().addTo(map);
 const km=p=>map.distance(pos,[p.lat,p.lon])/1000;
+const open=(u,t)=>tg&&tg.platform!=="unknown"?(t?tg.openTelegramLink(u):tg.openLink(u)):window.open(u,"_blank");
+function el(tag,text,fn){const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;return e}
+function draw(){
+ const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==="en"?"ltr":"rtl";
+ $("tag").textContent=t.tag;$("me").textContent=t.me;$("status").textContent=msg?t[msg]:"";
+ $("cats").replaceChildren(...t.c.map((n,i)=>{const b=el("button",n,()=>{cat=i;search()});b.setAttribute("aria-pressed",i===cat);return b}));
+ layer.clearLayers();if(pos)L.circleMarker(pos,{color:"#63c7d8",radius:9}).addTo(layer);
+ document.querySelector("ul").replaceChildren(...items.map(p=>{
+  L.circleMarker([p.lat,p.lon],{color:"#d9b176",radius:7,fillOpacity:.9}).bindPopup(el("b",p.n)).addTo(layer);
+  const li=document.createElement("li"),s=el("span",p.n,()=>map.setView([p.lat,p.lon],17));
+  s.append(el("small",km(p).toFixed(1)+" "+t.km));li.append(s);
+  if(p.b&&C[cat][0]==="rest"){const b=el("button",t.order,()=>open("https://t.me/"+p.b,1));b.className="gold";li.append(b)}
+  li.append(el("button",t.go,()=>open("https://www.google.com/maps/dir/?api=1&destination="+p.lat+","+p.lon)));
+  return li}));
+}
+async function search(){
+ if(!pos){msg="tap";return draw()}
+ const id=++run,own=mine.filter(p=>p.k===C[cat][0]&&km(p)<=40);
+ items=own;msg="load";draw();
+ const query=`[out:json][timeout:20];nwr[${C[cat][1]}](around:3000,${pos[0]},${pos[1]});out center 40;`;
+ for(const h of HOSTS){try{
+  const r=await fetch(h+"/api/interpreter?data="+encodeURIComponent(query),{signal:AbortSignal.timeout(15000)});
+  if(!r.ok)continue;
+  const found=(await r.json()).elements.map(e=>({lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon,n:e.tags?.["name:"+lang]||e.tags?.name}))
+   .filter(p=>p.n&&p.lat&&!own.some(o=>map.distance([o.lat,o.lon],[p.lat,p.lon])<50));
+  if(id!==run)return;
+  items=own.concat(found).sort((a,b)=>km(a)-km(b)).slice(0,25);msg=items.length?"":"none";return draw();
+ }catch(e){}}
+ if(id===run){msg="err";draw()}
+}
+function setPos(a,o){pos=[a,o];map.setView(pos,15);search()}
+map.on("click",e=>setPos(e.latlng.lat,e.latlng.lng));
+$("me").onclick=()=>{const no=()=>{msg="nogps";draw()};
+ if(!navigator.geolocation)return no();
+ navigator.geolocation.getCurrentPosition(p=>setPos(p.coords.latitude,p.coords.longitude),no,{enableHighAccuracy:true,timeout:10000})};
+$("lang").value=lang;$("lang").onchange=e=>{lang=e.target.value;search()};
+if(tg){tg.ready();tg.expand()}
+draw();
+</script></body></html>
+~"supermarket|mall"']];
+const HOSTS=["https://overpass-api.de","https://overpass.kumi.systems","https://overpass.private.coffee"];
+const tg=window.Telegram&&Telegram.WebApp;
+const q=new URLSearchParams(location.hash.slice(1));
+// admin places from the bot: lat*lon*kind*botUsername*name, joined by ~
+const parse=s=>(s||"").split("~").map(r=>{const [a,o,k,b,...n]=r.split("*");return{lat:+a,lon:+o,k,b:/^\w{5,}$/.test(b)?b:"",n:n.join("*")}}).filter(x=>x.n&&x.lat&&x.lon);
+console.assert(parse("33*44*rest*my_bot*A~bad")[0].b==="my_bot","parse");
+const mine=parse(q.get("p"));
+const $=id=>document.getElementById(id);
+let lang=T[q.get("l")]?q.get("l"):"ar",cat=0,pos=null,items=[],msg="tap",run=0;
+const map=L.map("map").setView([33.3152,44.3661],12);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+const layer=L.layerGroup().addTo(map);
+const km=p=>map.distance(pos,[p.lat,p.lon])/1000;
 const open=(u,t)=>tg&&tg.initData?(t?tg.openTelegramLink(u):tg.openLink(u)):window.open(u,"_blank");
 function el(tag,text,fn){const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;return e}
 function draw(){
