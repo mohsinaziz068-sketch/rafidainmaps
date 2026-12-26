@@ -28,10 +28,15 @@ li{list-style:none;display:flex;gap:8px;align-items:center;padding:8px 0;border-
 ul{padding:0}
 li span{flex:1}
 li small{display:block;color:var(--river)}
+form{display:flex;gap:8px;padding:0 14px 10px}
+input{flex:1;min-width:0;font:inherit;background:var(--deep);color:var(--sand);border:1px solid var(--gold);border-radius:99px;padding:6px 14px}
+.leaflet-popup-content b{display:block;margin-bottom:6px}
+.leaflet-popup-content button{margin:3px;font-size:14px}
 </style></head><body>
 <script>addEventListener("error",e=>{const s=document.getElementById("status");if(s)s.textContent="⚠️ "+(e.message||"تعذر تحميل: "+(e.target.src||e.target.href))},true)</script>
 <header><img src="data:image/jpeg;base64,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" alt=""><h1>خرائط الرافدين<small id="tag"></small></h1>
 <select id="lang" aria-label="Language"><option value="ar">العربية</option><option value="en">English</option><option value="fa">فارسی</option></select></header>
+<form id="find"><input id="term" type="search" enterkeyhint="search"><button id="go" class="gold">🔍</button></form>
 <nav id="cats"></nav>
 <div id="map"></div>
 <button id="me" class="gold"></button>
@@ -39,10 +44,92 @@ li small{display:block;color:var(--river)}
 <div id="list"><ul></ul></div>
 <script>
 const T={
- ar:{tag:"ابحث … اكتشف … بسهولة",me:"حدد موقعي",tap:"اضغط على الخريطة أو حدد موقعك",load:"جارٍ البحث…",none:"لا توجد نتائج ضمن 3 كم. جرّب موقعاً آخر.",err:"تعذر جلب الأماكن. اضغط الفئة مرة أخرى.",nogps:"تعذر تحديد موقعك. اضغط على الخريطة.",go:"الاتجاهات",order:"اطلب",km:"كم",c:["مطاعم","عيادات","صيدليات","وقود","بنوك","كافيهات","مساجد","مدارس","أسواق"]},
- en:{tag:"Search, discover, easily",me:"Find my location",tap:"Tap the map or find your location",load:"Searching…",none:"Nothing within 3 km. Try another spot.",err:"Could not load places. Tap the category again.",nogps:"Location unavailable. Tap the map instead.",go:"Directions",order:"Order",km:"km",c:["Restaurants","Clinics","Pharmacies","Fuel","Banks","Cafés","Mosques","Schools","Markets"]},
- fa:{tag:"جستجو، کشف، به‌آسانی",me:"موقعیت من",tap:"روی نقشه بزنید یا موقعیت خود را بیابید",load:"در حال جستجو…",none:"در ۳ کیلومتری چیزی نیست. جای دیگری را امتحان کنید.",err:"دریافت مکان‌ها ناموفق بود. دوباره بزنید.",nogps:"موقعیت در دسترس نیست. روی نقشه بزنید.",go:"مسیر",order:"سفارش",km:"کیلومتر",c:["رستوران","درمانگاه","داروخانه","سوخت","بانک","کافه","مسجد","مدرسه","بازار"]}};
+ ar:{find:"ابحث عن مكان أو شارع…",route:"ارسم الطريق",min:"دقيقة",hold:"اضغط مطولاً على الخريطة لتغيير موقعك",tag:"ابحث … اكتشف … بسهولة",me:"حدد موقعي",tap:"اضغط على الخريطة أو حدد موقعك",load:"جارٍ البحث…",none:"لا توجد نتائج ضمن 3 كم. جرّب موقعاً آخر.",err:"تعذر جلب الأماكن. اضغط الفئة مرة أخرى.",nogps:"تعذر تحديد موقعك. اضغط على الخريطة.",go:"الاتجاهات",order:"اطلب",km:"كم",c:["مطاعم","عيادات","صيدليات","وقود","بنوك","كافيهات","مساجد","مدارس","أسواق"]},
+ en:{find:"Search a place or street…",route:"Show route",min:"min",hold:"Long-press the map to move your location",tag:"Search, discover, easily",me:"Find my location",tap:"Tap the map or find your location",load:"Searching…",none:"Nothing within 3 km. Try another spot.",err:"Could not load places. Tap the category again.",nogps:"Location unavailable. Tap the map instead.",go:"Directions",order:"Order",km:"km",c:["Restaurants","Clinics","Pharmacies","Fuel","Banks","Cafés","Mosques","Schools","Markets"]},
+ fa:{find:"جستجوی مکان یا خیابان…",route:"نمایش مسیر",min:"دقیقه",hold:"برای تغییر موقعیت، نقشه را نگه دارید",tag:"جستجو، کشف، به‌آسانی",me:"موقعیت من",tap:"روی نقشه بزنید یا موقعیت خود را بیابید",load:"در حال جستجو…",none:"در ۳ کیلومتری چیزی نیست. جای دیگری را امتحان کنید.",err:"دریافت مکان‌ها ناموفق بود. دوباره بزنید.",nogps:"موقعیت در دسترس نیست. روی نقشه بزنید.",go:"مسیر",order:"سفارش",km:"کیلومتر",c:["رستوران","درمانگاه","داروخانه","سوخت","بانک","کافه","مسجد","مدرسه","بازار"]}};
 const C=[["rest",'"amenity"~"restaurant|fast_food"'],["clinic",'"amenity"~"clinic|hospital|doctors|dentist"'],["pharm",'"amenity"="pharmacy"'],["fuel",'"amenity"="fuel"'],["bank",'"amenity"~"bank|atm"'],["cafe",'"amenity"="cafe"'],["mosque",'"amenity"="place_of_worship"]["religion"="muslim"'],["school",'"amenity"~"school|university|college|kindergarten"'],["market",'"shop"~"supermarket|mall"']];
+const HOSTS=["https://overpass-api.de","https://overpass.kumi.systems","https://overpass.private.coffee"];
+let tg;
+const q=new URLSearchParams(location.hash.slice(1));
+// admin places from the bot: lat*lon*kind*botUsername*name, joined by ~
+const parse=s=>(s||"").split("~").map(r=>{const [a,o,k,b,...n]=r.split("*");return{lat:+a,lon:+o,k,b:/^\w{5,}$/.test(b)?b:"",n:n.join("*")}}).filter(x=>x.n&&x.lat&&x.lon);
+console.assert(parse("33*44*rest*my_bot*A~bad")[0].b==="my_bot","parse");
+const mine=parse(q.get("p"));
+const $=id=>document.getElementById(id);
+let lang=T[q.get("l")]?q.get("l"):"ar",cat=0,pos=null,items=[],msg="tap",run=0;
+const map=L.map("map").setView([33.3152,44.3661],12);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+const layer=L.layerGroup().addTo(map),way=L.layerGroup().addTo(map);
+const km=p=>map.distance(pos||map.getCenter(),[p.lat,p.lon])/1000;
+const open=(u,t)=>tg&&tg.platform!=="unknown"?(t?tg.openTelegramLink(u):tg.openLink(u)):window.open(u,"_blank");
+function el(tag,text,fn){const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;return e}
+async function route(p){
+ if(!pos){msg="tap";return draw()}
+ const t=T[lang];$("status").textContent=t.load;
+ try{const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${pos[1]},${pos[0]};${p.lon},${p.lat}?overview=full&geometries=geojson`),x=(await r.json()).routes[0];
+  way.clearLayers();const line=L.geoJSON(x.geometry,{style:{color:"#63c7d8",weight:6}}).addTo(way);
+  map.closePopup();map.fitBounds(line.getBounds(),{padding:[30,30]});
+  $("status").textContent=(x.distance/1000).toFixed(1)+" "+t.km+" • "+Math.ceil(x.duration/60)+" "+t.min;
+ }catch(e){$("status").textContent="⚠️ "+e.message}
+}
+function actions(p){const t=T[lang],d=document.createElement("span"),a=[];
+ if(p.b&&p.k==="rest"){const b=el("button",t.order,()=>open("https://t.me/"+p.b,1));b.className="gold";a.push(b)}
+ a.push(el("button",t.route,()=>route(p)),el("button",t.go+" ↗",()=>open("https://www.google.com/maps/dir/?api=1&destination="+p.lat+","+p.lon)));
+ d.append(...a);return d}
+function draw(){
+ const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==="en"?"ltr":"rtl";
+ $("tag").textContent=t.tag;$("term").placeholder=t.find;$("me").textContent=t.me;$("status").textContent=msg?t[msg]:"";
+ $("cats").replaceChildren(...t.c.map((n,i)=>{const b=el("button",n,()=>{cat=i;search()});b.setAttribute("aria-pressed",i===cat);return b}));
+ layer.clearLayers();if(pos)L.circleMarker(pos,{color:"#63c7d8",radius:9,interactive:false}).addTo(layer);
+ document.querySelector("ul").replaceChildren(...items.map(p=>{
+  const box=document.createElement("div");box.append(el("b",p.n),actions(p));
+  // without bubblingMouseEvents:false a tap on a marker also counted as a tap on the map
+  const m=L.circleMarker([p.lat,p.lon],{color:"#d9b176",radius:11,fillOpacity:.9,bubblingMouseEvents:false}).bindPopup(box).addTo(layer);
+  const li=document.createElement("li"),s=el("span",p.n,()=>{map.setView([p.lat,p.lon],17);m.openPopup()});
+  s.append(el("small",km(p).toFixed(1)+" "+t.km));li.append(s,actions(p));
+  return li}));
+}
+async function search(){
+ const at=map.getCenter(),id=++run,own=mine.filter(p=>p.k===C[cat][0]&&km(p)<=40);way.clearLayers();
+ items=own;msg="load";draw();
+ const query=`[out:json][timeout:20];nwr[${C[cat][1]}](around:3000,${at.lat},${at.lng});out center 40;`;
+ let why="";
+ for(const h of HOSTS){const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),15000);try{
+  const r=await fetch(h+"/api/interpreter?data="+encodeURIComponent(query),{signal:ac.signal});
+  if(!r.ok){why="HTTP "+r.status;continue}
+  const found=(await r.json()).elements.map(e=>({k:C[cat][0],lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon,n:e.tags?.["name:"+lang]||e.tags?.name}))
+   .filter(p=>p.n&&p.lat&&!own.some(o=>map.distance([o.lat,o.lon],[p.lat,p.lon])<50));
+  if(id!==run)return;
+  items=own.concat(found).sort((a,b)=>km(a)-km(b)).slice(0,25);msg=items.length?"":"none";return draw();
+ }catch(e){why=e.name+" "+e.message}finally{clearTimeout(timer)}}
+ if(id===run){msg="err";draw();$("status").textContent+=" ("+why+")"}
+}
+function setPos(a,o){pos=[a,o];map.setView(pos,15,{animate:false});search()}
+$("find").onsubmit=async e=>{e.preventDefault();const term=$("term").value.trim();if(!term)return;
+ $("term").blur();const id=++run;msg="load";draw();
+ try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&countrycodes=iq&limit=10&accept-language="+lang+"&q="+encodeURIComponent(term));
+  const found=(await r.json()).map(x=>({lat:+x.lat,lon:+x.lon,n:x.display_name.split(",").slice(0,3).join("،")}));
+  if(id!==run)return;items=found;way.clearLayers();msg=found.length?"":"none";draw();
+  if(found.length)map.fitBounds(found.map(p=>[p.lat,p.lon]),{maxZoom:16});
+ }catch(err){if(id===run){msg="err";draw()}}};
+map.on("click",e=>{if(!pos)setPos(e.latlng.lat,e.latlng.lng)});
+map.on("contextmenu",e=>setPos(e.latlng.lat,e.latlng.lng));
+function browserPos(){const no=e=>{msg="nogps";draw();if(e)$("status").textContent+=" ("+e.message+")"};
+ if(!navigator.geolocation)return no();
+ const w=navigator.geolocation.watchPosition(p=>{navigator.geolocation.clearWatch(w);setPos(p.coords.latitude,p.coords.longitude)},
+  e=>{navigator.geolocation.clearWatch(w);no(e)},{enableHighAccuracy:true,timeout:40000,maximumAge:300000})}
+$("me").onclick=()=>{const lm=tg&&tg.isVersionAtLeast("8.0")&&tg.LocationManager;
+ if(!lm)return browserPos();
+ const ask=()=>lm.getLocation(d=>d?setPos(d.latitude,d.longitude):browserPos());
+ lm.isInited?ask():lm.init(ask)};
+$("lang").value=lang;$("lang").onchange=e=>{lang=e.target.value;search()};
+draw();
+const c=(q.get("c")||"").split(",").map(Number);if(c[0]&&c[1])setPos(c[0],c[1]);
+// telegram.org may be blocked or slow: load it after the page is visible
+addEventListener("load",()=>{const s=document.createElement("script");s.src="https://telegram.org/js/telegram-web-app.js";
+ s.onload=()=>{tg=Telegram.WebApp;tg.ready();tg.expand()};document.head.append(s)});
+</script></body></html>
+fe"'],["mosque",'"amenity"="place_of_worship"]["religion"="muslim"'],["school",'"amenity"~"school|university|college|kindergarten"'],["market",'"shop"~"supermarket|mall"']];
 const HOSTS=["https://overpass-api.de","https://overpass.kumi.systems","https://overpass.private.coffee"];
 let tg;
 const q=new URLSearchParams(location.hash.slice(1));
