@@ -20,7 +20,7 @@ nav{display:flex;gap:8px;overflow-x:auto;padding:0 14px 10px;flex:none}
 nav button{white-space:nowrap}
 nav button[aria-pressed=true],.gold{background:var(--gold);color:var(--night);font-weight:700}
 #map{flex:1;min-height:200px;border-block:1px solid var(--gold);background:var(--deep)}
-.leaflet-tile{filter:brightness(.7) saturate(.6) sepia(.25) hue-rotate(170deg)}
+.leaflet-tile{filter:brightness(.85) saturate(.8) sepia(.15) hue-rotate(170deg)}
 #me{margin:8px 14px 0}
 #status{padding:6px 14px;color:var(--river);font-size:14px}
 #list{max-height:34%;overflow:auto;padding:0 14px calc(10px + env(safe-area-inset-bottom))}
@@ -46,6 +46,107 @@ input{flex:1;min-width:0;font:inherit;background:var(--deep);color:var(--sand);b
 const T={
  ar:{find:"ابحث عن مكان أو شارع…",route:"ارسم الطريق",min:"دقيقة",hold:"اضغط مطولاً على الخريطة لتغيير موقعك",tag:"ابحث … اكتشف … بسهولة",me:"حدد موقعي",tap:"اضغط على الخريطة أو حدد موقعك",load:"جارٍ البحث…",none:"لا توجد نتائج ضمن 3 كم. جرّب موقعاً آخر.",err:"تعذر جلب الأماكن. اضغط الفئة مرة أخرى.",nogps:"تعذر تحديد موقعك. اضغط على الخريطة.",go:"الاتجاهات",order:"اطلب",km:"كم",c:["مطاعم","عيادات","صيدليات","وقود","بنوك","كافيهات","مساجد","مدارس","أسواق"]},
  en:{find:"Search a place or street…",route:"Show route",min:"min",hold:"Long-press the map to move your location",tag:"Search, discover, easily",me:"Find my location",tap:"Tap the map or find your location",load:"Searching…",none:"Nothing within 3 km. Try another spot.",err:"Could not load places. Tap the category again.",nogps:"Location unavailable. Tap the map instead.",go:"Directions",order:"Order",km:"km",c:["Restaurants","Clinics","Pharmacies","Fuel","Banks","Cafés","Mosques","Schools","Markets"]},
+ fa:{find:"جستجوی مکان یا خیابان…",route:"نمایش مسیر",min:"دقیقه",hold:"برای تغییر موقعیت، نقشه را نگه دارید",tag:"جستجو، کشف، به‌آسانی",me:"موقعیت من",tap:"روی نقشه بزنید یا موقعیت خود را بیابید",load:"در حال جستجو…",none:"در ۳ کیلومتری چیزی نیست. جای دیگری را امتحان کنید.",err:"دریافت مکان‌ها ناموفق بود. دوباره بزنید.",nogps:"موقعیت در دسترس نیست. روی نقشه بزنید.",go:"مسیر",order:"سفارش",km:"کیلومتر",c:["رستوران","درمانگاه","داروخانه","سوخت","بانک","کافه","مسجد","مدرسه","بازار"]}};
+const C=[["rest",'"amenity"~"restaurant|fast_food"'],["clinic",'"amenity"~"clinic|hospital|doctors|dentist"'],["pharm",'"amenity"="pharmacy"'],["fuel",'"amenity"="fuel"'],["bank",'"amenity"~"bank|atm"'],["cafe",'"amenity"="cafe"'],["mosque",'"amenity"="place_of_worship"]["religion"="muslim"'],["school",'"amenity"~"school|university|college|kindergarten"'],["market",'"shop"~"supermarket|mall"']];
+const HOSTS=["https://overpass-api.de","https://overpass.kumi.systems","https://overpass.private.coffee"];
+let tg;
+const q=new URLSearchParams(location.hash.slice(1));
+// admin places from the bot: lat*lon*kind*botUsername*name, joined by ~
+const parse=s=>(s||"").split("~").map(r=>{const [a,o,k,b,...n]=r.split("*");return{lat:+a,lon:+o,k,b:/^\w{5,}$/.test(b)?b:"",n:n.join("*")}}).filter(x=>x.n&&x.lat&&x.lon);
+console.assert(parse("33*44*rest*my_bot*A~bad")[0].b==="my_bot","parse");
+const mine=parse(q.get("p"));
+const $=id=>document.getElementById(id);
+let lang=T[q.get("l")]?q.get("l"):"ar",cat=0,pos=null,items=[],msg="tap",run=0;
+const map=L.map("map",{maxZoom:21}).setView([33.3152,44.3661],12);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:21,maxNativeZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+const layer=L.layerGroup().addTo(map),way=L.layerGroup().addTo(map),gps=L.layerGroup().addTo(map);
+const km=p=>map.distance(pos||map.getCenter(),[p.lat,p.lon])/1000;
+const open=(u,t)=>tg&&tg.platform!=="unknown"?(t?tg.openTelegramLink(u):tg.openLink(u)):window.open(u,"_blank");
+function el(tag,text,fn){const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;return e}
+async function route(p){
+ if(!pos){msg="tap";return draw()}
+ const t=T[lang];$("status").textContent=t.load;
+ try{const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${pos[1]},${pos[0]};${p.lon},${p.lat}?overview=full&geometries=geojson`),x=(await r.json()).routes[0];
+  way.clearLayers();const line=L.geoJSON(x.geometry,{style:{color:"#63c7d8",weight:6}}).addTo(way);
+  map.closePopup();map.fitBounds(line.getBounds(),{padding:[30,30]});
+  $("status").textContent=(x.distance/1000).toFixed(1)+" "+t.km+" • "+Math.ceil(x.duration/60)+" "+t.min;
+ }catch(e){$("status").textContent="⚠️ "+e.message}
+}
+function actions(p){const t=T[lang],d=document.createElement("span"),a=[];
+ if(p.b&&p.k==="rest"){const b=el("button",t.order,()=>open("https://t.me/"+p.b,1));b.className="gold";a.push(b)}
+ a.push(el("button",t.route,()=>route(p)),el("button",t.go+" ↗",()=>open("https://www.google.com/maps/dir/?api=1&destination="+p.lat+","+p.lon)));
+ d.append(...a);return d}
+function draw(){
+ const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==="en"?"ltr":"rtl";
+ $("tag").textContent=t.tag;$("term").placeholder=t.find;$("me").textContent=t.me;$("status").textContent=msg?t[msg]:"";
+ $("cats").replaceChildren(...t.c.map((n,i)=>{const b=el("button",n,()=>{cat=i;search()});b.setAttribute("aria-pressed",i===cat);return b}));
+ layer.clearLayers();if(pos)L.circleMarker(pos,{color:"#63c7d8",radius:9,interactive:false}).addTo(layer);
+ document.querySelector("ul").replaceChildren(...items.map(p=>{
+  const box=document.createElement("div");box.append(el("b",p.n),actions(p));
+  // without bubblingMouseEvents:false a tap on a marker also counted as a tap on the map
+  const m=L.circleMarker([p.lat,p.lon],{color:"#d9b176",radius:11,fillOpacity:.9,bubblingMouseEvents:false}).bindPopup(box).addTo(layer);
+  const li=document.createElement("li"),s=el("span",p.n,()=>{map.setView([p.lat,p.lon],19);m.openPopup()});
+  s.append(el("small",km(p).toFixed(1)+" "+t.km));li.append(s,actions(p));
+  return li}));
+}
+async function search(){
+ const at=map.getCenter(),id=++run,own=mine.filter(p=>p.k===C[cat][0]&&km(p)<=40);way.clearLayers();
+ items=own;msg="load";draw();
+ const query=`[out:json][timeout:20];nwr[${C[cat][1]}](around:3000,${at.lat},${at.lng});out center 40;`;
+ let why="";
+ for(const h of HOSTS){const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),15000);try{
+  const r=await fetch(h+"/api/interpreter?data="+encodeURIComponent(query),{signal:ac.signal});
+  if(!r.ok){why="HTTP "+r.status;continue}
+  const found=(await r.json()).elements.map(e=>({k:C[cat][0],lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon,n:e.tags?.["name:"+lang]||e.tags?.name}))
+   .filter(p=>p.n&&p.lat&&!own.some(o=>map.distance([o.lat,o.lon],[p.lat,p.lon])<50));
+  if(id!==run)return;
+  items=own.concat(found).sort((a,b)=>km(a)-km(b)).slice(0,25);msg=items.length?"":"none";return draw();
+ }catch(e){why=e.name+" "+e.message}finally{clearTimeout(timer)}}
+ if(id===run){msg="err";draw();$("status").textContent+=" ("+why+")"}
+}
+function setPos(a,o,z=17){pos=[a,o];map.setView(pos,z,{animate:false});search()}
+$("find").onsubmit=async e=>{e.preventDefault();const term=$("term").value.trim();if(!term)return;
+ $("term").blur();const id=++run;msg="load";draw();
+ try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&countrycodes=iq&limit=10&accept-language="+lang+"&q="+encodeURIComponent(term));
+  const found=(await r.json()).map(x=>({lat:+x.lat,lon:+x.lon,n:x.display_name.split(",").slice(0,3).join("،")}));
+  if(id!==run)return;items=found;way.clearLayers();msg=found.length?"":"none";draw();
+  if(found.length)map.fitBounds(found.map(p=>[p.lat,p.lon]),{maxZoom:16});
+ }catch(err){if(id===run){msg="err";draw()}}};
+map.on("click",e=>{if(!pos)setPos(e.latlng.lat,e.latlng.lng)});
+map.on("contextmenu",e=>setPos(e.latlng.lat,e.latlng.lng));
+// quick rough fix and GPS run together; every better reading replaces the last one
+let watch=null,best=1e9,timer=0;
+function stop(){if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null}clearTimeout(timer)}
+function use(la,lo,acc=100){
+ if(acc>=best)return;const first=best===1e9;best=acc;
+ const z=acc<30?19:acc<100?18:acc<500?16:14;
+ gps.clearLayers();L.circle([la,lo],{radius:acc,color:"#63c7d8",weight:1,interactive:false}).bindTooltip("±"+Math.round(acc)+" m",{permanent:true,direction:"bottom"}).addTo(gps);
+ if(first)setPos(la,lo,z);else{pos=[la,lo];map.setView(pos,z);draw()}
+ if(acc<25)stop();
+}
+function fail(e){if(best<1e9)return;stop();msg="nogps";draw();if(e)$("status").textContent+=" ("+e.message+")"}
+function browserPos(){
+ const g=navigator.geolocation;if(!g)return fail();
+ const ok=p=>use(p.coords.latitude,p.coords.longitude,p.coords.accuracy);
+ g.getCurrentPosition(ok,()=>{},{timeout:20000,maximumAge:600000});
+ watch=g.watchPosition(ok,e=>{if(e.code===1)fail(e)},{enableHighAccuracy:true,maximumAge:0});
+ timer=setTimeout(()=>{stop();fail({message:"timeout"})},45000);
+}
+map.on("dragstart",stop);
+$("me").onclick=()=>{stop();best=1e9;$("status").textContent=T[lang].load;
+ const lm=tg&&tg.isVersionAtLeast("8.0")&&tg.LocationManager;
+ if(!lm)return browserPos();
+ const ask=()=>{if(lm.isAccessRequested&&!lm.isAccessGranted)lm.openSettings();
+  lm.getLocation(d=>d?use(d.latitude,d.longitude,d.horizontal_accuracy||100):browserPos())};
+ lm.isInited?ask():lm.init(ask)};
+$("lang").value=lang;$("lang").onchange=e=>{lang=e.target.value;search()};
+draw();
+const c=(q.get("c")||"").split(",").map(Number);if(c[0]&&c[1])setPos(c[0],c[1]);
+// telegram.org may be blocked or slow: load it after the page is visible
+addEventListener("load",()=>{const s=document.createElement("script");s.src="https://telegram.org/js/telegram-web-app.js";
+ s.onload=()=>{tg=Telegram.WebApp;tg.ready();tg.expand()};document.head.append(s)});
+</script></body></html>
+sques","Schools","Markets"]},
  fa:{find:"جستجوی مکان یا خیابان…",route:"نمایش مسیر",min:"دقیقه",hold:"برای تغییر موقعیت، نقشه را نگه دارید",tag:"جستجو، کشف، به‌آسانی",me:"موقعیت من",tap:"روی نقشه بزنید یا موقعیت خود را بیابید",load:"در حال جستجو…",none:"در ۳ کیلومتری چیزی نیست. جای دیگری را امتحان کنید.",err:"دریافت مکان‌ها ناموفق بود. دوباره بزنید.",nogps:"موقعیت در دسترس نیست. روی نقشه بزنید.",go:"مسیر",order:"سفارش",km:"کیلومتر",c:["رستوران","درمانگاه","داروخانه","سوخت","بانک","کافه","مسجد","مدرسه","بازار"]}};
 const C=[["rest",'"amenity"~"restaurant|fast_food"'],["clinic",'"amenity"~"clinic|hospital|doctors|dentist"'],["pharm",'"amenity"="pharmacy"'],["fuel",'"amenity"="fuel"'],["bank",'"amenity"~"bank|atm"'],["cafe",'"amenity"="cafe"'],["mosque",'"amenity"="place_of_worship"]["religion"="muslim"'],["school",'"amenity"~"school|university|college|kindergarten"'],["market",'"shop"~"supermarket|mall"']];
 const HOSTS=["https://overpass-api.de","https://overpass.kumi.systems","https://overpass.private.coffee"];
